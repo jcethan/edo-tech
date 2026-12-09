@@ -1,0 +1,11 @@
+version: 1
+providers:
+  openai:
+    channel: codex_chatgpt
+    authorization: existing_subscription
+    api_key_billing_enabled_by_edo: false
+    availability: check_at_execution
+  deepseek:
+    channel: external
+    authorization: not_approved
+    routing_enabled: false

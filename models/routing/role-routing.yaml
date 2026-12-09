@@ -1,0 +1,27 @@
+version: 1
+channel: codex_chatgpt
+roles:
+  edo-project-manager:
+    primary: gpt-6.2-sol
+    reasoning_effort: high
+    fallback: gpt-6.2-astra
+  edo-product-researcher:
+    primary: gpt-6.2-sol
+    reasoning_effort: medium
+    fallback: gpt-6.1-sol
+  edo-product-designer:
+    primary: gpt-6.2-sol
+    reasoning_effort: high
+    fallback: gpt-6.2-astra
+  edo-developer:
+    primary: gpt-6.2-sol
+    reasoning_effort: high
+    fallback: gpt-6.2-astra
+  edo-tester:
+    primary: gpt-6.2-sol
+    reasoning_effort: high
+    fallback: gpt-6.1-sol
+  edo-reviewer:
+    primary: gpt-6.2-astra
+    reasoning_effort: high
+    fallback: gpt-6.2-sol

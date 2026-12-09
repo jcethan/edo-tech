@@ -1,0 +1,5 @@
+# Edo 项目级并发上限，六个岗位按任务启动。
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 2
+max_depth = 1
