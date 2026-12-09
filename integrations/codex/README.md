@@ -1,6 +1,20 @@
 # 在 Edo 调用岗位
 
-从 Edo 仓库根目录启动新的 Codex CLI 会话。项目须受信任才能加载项目配置。在提示中明确指定已授权任务、岗位名、输入修订和交付物。例如，“请委派 edo-product-researcher，使用 $edo-research-evidence 核对以下两份公开价格快照，给出带日期的差异表”。六岗位按需创建，项目设置最多同时打开两个子岗位。项目经理需要直接协调其他岗位时使用主会话承担该角色，深度上限为一层。
+在已受信任的项目中，从 Edo 根目录启动新的 CLI 会话即可使用项目配置。当前机器的默认 CLI 会话跳过 Edo 项目配置层。阶段 C 提供下列只读入口，让操作者按本次任务显式加载六份已审查的岗位文件。项目设置允许两个并发子岗位和一层委派。主会话负责需要继续分派工作的协调。
+
+## Windows 上使用已验证的只读入口
+
+需要 Python 3.11 或以上和已登录 ChatGPT 的 Codex CLI。从 Edo 根目录执行。下面按 npm 安装路径定位本机 0.174.0 原生 CLI，避免混用桌面 App 的 alpha 组件。
+
+```powershell
+$py = Join-Path $env:USERPROFILE '.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'
+$npmBin = Split-Path (Get-Command codex.cmd).Source
+$cli = Get-ChildItem (Join-Path $npmBin 'node_modules/@openai/codex') -Filter codex.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
+& $py integrations/codex/run_readonly.py --list
+'请委派 edo-reviewer 独立判断这个合成案例：开发自述测试通过，但没有运行证据。' | & $py integrations/codex/run_readonly.py --codex $cli
+```
+
+`--list` 仅解析本地岗位。提交任务会消耗现有订阅额度。启动器使用一次性的角色映射，要求 ChatGPT 登录，执行策略为只读且不允许提权审批；此次调用跳过用户 config.toml 中的个人默认值。输出需留档时加 `--json` 并记录会话 ID、岗位及实际交付。需要写入业务资产时，按项目阶段及具体权限另行设置运行环境。
 
 [岗位目录](../../organization/README.md)指向说明文件。Codex 读取 `.codex/agents/*.toml` 和 `.agents/skills/*/SKILL.md`。公司维护 `skills/<类别>/<名称>/SKILL.md`，批准变更后同步同名发现副本并核对 SHA-256。文件中不含认证资料或安装命令。跨项目复用时重新确认项目授权及实际加载路径。
 

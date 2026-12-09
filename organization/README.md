@@ -11,4 +11,6 @@
 | 测试 | 同一修订的用例结果、缺陷和复测证据 |
 | 评审 | 独立评审结论、问题位置和整改要求 |
 
-[责任分工](responsibilities/RACI.md) · [权限范围](permissions/PERMISSION-MATRIX.md)。岗位运行文件和模型绑定在阶段 C 建设。
+[项目经理](roles/project-manager.md) · [产品调研](roles/product-researcher.md) · [产品设计](roles/product-designer.md) · [开发](roles/developer.md) · [测试](roles/tester.md) · [评审](roles/reviewer.md)
+
+[责任分工](responsibilities/RACI.md) · [权限范围](permissions/PERMISSION-MATRIX.md) · [运行方式](../integrations/codex/README.md)
