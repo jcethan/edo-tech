@@ -1,0 +1,21 @@
+# Edo OPC 工作空间
+
+Edo 用这个仓库维护公司的组织制度、研发模板和跨项目可复用的方法。用户决定方向和最终验收，项目经理协调五个专业岗位。公司建设以[总任务书 V2.1](company/doc/Edo-OPC-AI-Company-V2.1.md)为依据。
+
+## 从这里开始
+
+| 要做的事 | 工作入口 |
+|---|---|
+| 了解公司定位与资产边界 | [公司章程](COMPANY.md) |
+| 确认当前阶段与批准记录 | [建设进度](management/README.md) |
+| 确认负责人、权限和升级条件 | [组织职责](organization/README.md) · [审批矩阵](policies/approvals/APPROVAL-MATRIX.md) |
+| 登记项目和负责会话 | [项目索引](projects/PROJECTS.md) |
+| 准备项目、拆解任务、交接工作 | [项目章程](templates/project/PROJECT-CHARTER.md) · [任务单](templates/task/TASK.md) · [交接单](templates/task/HANDOFF.md) |
+| 核对交付证据 | [质量门槛](policies/quality/QUALITY-GATES.md) |
+| 处理违规并跟踪整改 | [治理流程](governance/README.md) |
+
+## 阶段 A 验收档案
+
+[环境盘点](reports/phase-a/01-environment-audit.md) · [Codex 能力](reports/phase-a/02-codex-capabilities.md) · [开源生态](reports/phase-a/03-opensource-ecosystem.md) · [产品比较](reports/phase-a/04-ai-products-comparison.md) · [模型规划](reports/phase-a/05-model-registry-design.md) · [组织与目录](reports/phase-a/06-edo-architecture.md) · [实施路线](reports/phase-a/07-implementation-roadmap.md) · [风险与决策](reports/phase-a/08-risks-and-decisions.md)
+
+报告保留调研时的环境和建议。阶段 B 复核时，本地仓库已跟踪私有仓库 [jc-hubs/edo-opc](https://github.com/jc-hubs/edo-opc) 的 main。未来目录按实际资产逐步建立。

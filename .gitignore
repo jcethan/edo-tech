@@ -1,0 +1,30 @@
+# 本地凭据与认证资料
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+auth.json
+credentials.json
+cookies.txt
+.pachat/
+.ssh/
+.aws/
+
+# 本机工具、依赖和构建结果
+node_modules/
+.venv/
+__pycache__/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+Thumbs.db
+
+# 项目代码、业务资料和私有证据留在项目侧
+/projects/*/
