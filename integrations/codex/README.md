@@ -21,3 +21,14 @@ $cli = Get-ChildItem (Join-Path $npmBin 'node_modules/@openai/codex') -Filter co
 强制只读评审从同一修订启动独立会话，使用 `codex -s read-only -a never` 并限定可用外部工具。父会话须具备合适的权限，子岗位自身不能收紧父会话的沙箱。外部 MCP 写权限另行核对。
 
 保留可恢复会话时记录会话 ID，使用 `codex resume <会话ID>`，通过任务单核对恢复后的授权、修订与下一动作。运行实测与已知限制见[阶段 C 验收](../../reports/phase-c/acceptance.md)。
+
+## 在 CrossChatCut 原位启动只读项目经理
+
+沿用上文的 Python 和 CLI 路径，在 Edo 根目录执行以下命令。启动器从[项目登记](../../projects/crosschatcut.toml)取实际 Git 根，与 Git 返回的路径比对，然后在该目录启动项目经理。
+
+```powershell
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+'请复述当前任务、授权范围与结项证据要求。只用启动时收到的指令作答。' | & $py integrations/codex/run_readonly.py --project crosschatcut --codex $cli --json
+```
+
+该入口将公司 AGENTS.md、章程、审批矩阵、数据隔离与质量门槛，以及项目经理岗位指令、交接 Skill 和试点范围送入当次会话的开发者指令。业务仓库位于公司目录树之外，直接在业务目录启动普通 Codex 不会沿父目录发现 Edo 的 AGENTS.md。其他五个岗位仍可显式映射；此次原位验证覆盖项目经理。切换阶段时先按用户批准范围更新项目登记，再启动相应会话。

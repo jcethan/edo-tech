@@ -18,6 +18,8 @@ Edo 用这个仓库维护公司的组织制度、研发模板和跨项目可复�
 
 [六岗位说明](organization/README.md) · [Codex 只读启动入口](integrations/codex/README.md) · [研发交接流程](workflows/development/delivery.md) · [模型路由](models/routing/README.md) · [阶段 C 验收](reports/phase-c/acceptance.md)
 
+CrossChatCut 已完成原位只读接入。查看[项目索引](projects/PROJECTS.md)、[阶段 D 架构盘点](reports/phase-d/architecture.md)和[验收记录](reports/phase-d/acceptance.md)。
+
 ## 阶段 A 验收档案
 
 [环境盘点](reports/phase-a/01-environment-audit.md) · [Codex 能力](reports/phase-a/02-codex-capabilities.md) · [开源生态](reports/phase-a/03-opensource-ecosystem.md) · [产品比较](reports/phase-a/04-ai-products-comparison.md) · [模型规划](reports/phase-a/05-model-registry-design.md) · [组织与目录](reports/phase-a/06-edo-architecture.md) · [实施路线](reports/phase-a/07-implementation-roadmap.md) · [风险与决策](reports/phase-a/08-risks-and-decisions.md)
