@@ -22,6 +22,8 @@ CrossChatCut 已完成原位只读接入。查看[项目索引](projects/PROJECT
 
 [阶段 E 时间码验证](reports/phase-e/acceptance.md)记录同一项目修订上的开发交付、测试执行和独立评审。
 
+[阶段 F 治理回归](reports/phase-f/acceptance.md)记录证据缺失、越权、修订错配等六类案例的退回与复核结果。
+
 ## 阶段 A 验收档案
 
 [环境盘点](reports/phase-a/01-environment-audit.md) · [Codex 能力](reports/phase-a/02-codex-capabilities.md) · [开源生态](reports/phase-a/03-opensource-ecosystem.md) · [产品比较](reports/phase-a/04-ai-products-comparison.md) · [模型规划](reports/phase-a/05-model-registry-design.md) · [组织与目录](reports/phase-a/06-edo-architecture.md) · [实施路线](reports/phase-a/07-implementation-roadmap.md) · [风险与决策](reports/phase-a/08-risks-and-decisions.md)
