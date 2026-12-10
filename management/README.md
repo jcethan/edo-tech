@@ -6,7 +6,8 @@
 | B 基础工作空间 | 用户明确回复“批准阶段B”。建设本地规范、模板、索引并归档报告 | [批准的交付清单](../reports/phase-a/07-implementation-roadmap.md) |
 | C 岗位运行配置 | 用户明确回复“批准阶段C”。按阶段 C 清单建立并验证岗位、Skills、工作流与模型注册表 | [阶段 C 验收记录](../reports/phase-c/acceptance.md) |
 | D 原位只读试点 | 用户明确回复“批准阶段D”，GitHub 仓库事务暂缓；本次授权对象为 CrossChatCut | [项目接入与验收记录](../reports/phase-d/acceptance.md) |
-| E 至 H | 待对应阶段批准 | 实际研发协作、治理回归、产品选型及跨项目复用 |
+| E 实际研发协作 | 用户明确回复“批准阶段E”。以合成时间码样例验证同一修订上的开发、测试和评审交接 | [任务单](../reports/phase-e/task.md) · [阶段 E 验收](../reports/phase-e/acceptance.md) |
+| F 至 H | 待对应阶段批准 | 治理回归、产品选型及跨项目复用 |
 
 本地 Git 与既有私有仓库关联。B 阶段实施前，本地与远端 main 指向 34ef94e（Initial commit）。项目经理以文件清单、Git 修订、验收结果向用户汇报。用户决定进入下一阶段时记录决定、范围和日期。
 

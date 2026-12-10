@@ -1,0 +1,19 @@
+{
+  "revision": "420c816947190227948a84d1457b116fad09e355",
+  "cases": [
+    {"id":"zero","operation":"convert","source":[0,24,1],"rate":30,"expected":0},
+    {"id":"integer","operation":"convert","source":[48,24,1],"rate":30,"expected":60},
+    {"id":"positive-half","operation":"convert","source":[1,48,1],"rate":24,"expected":1},
+    {"id":"fractional-both","operation":"convert","source":[60,30000,1001],"rate":{"numerator":24000,"denominator":1001},"expected":48},
+    {"id":"physical-ndf","operation":"convert","source":[30000,30000,1001],"rate":24,"expected":24024},
+    {"id":"physical-df","operation":"convert","source":[30000,30000,1001,true],"rate":24,"expected":24024},
+    {"id":"later","operation":"offset","reference":[24,24,1],"follower":[60,30,1],"rate":30,"expected":30},
+    {"id":"earlier","operation":"offset","reference":[60,30,1],"follower":[24,24,1],"rate":30,"expected":-30},
+    {"id":"canonical-zero","operation":"offset","reference":[1,120,1],"follower":[0,120,1],"rate":30,"expected":0},
+    {"id":"nonzero-clip-in","operation":"clipIn","source":[100,24,1],"trim":30,"rate":30,"expected":124},
+    {"id":"fractional-second-grid","operation":"convert","source":[1250,30000,1001],"rate":24,"expected":1001},
+    {"id":"rational-positive-half","operation":"convert","source":[2,24000,1001],"rate":{"numerator":30000,"denominator":1001},"expected":3},
+    {"id":"below-half","operation":"convert","source":[49,100,1],"rate":1,"expected":0},
+    {"id":"above-half","operation":"convert","source":[51,100,1],"rate":1,"expected":1}
+  ]
+}
