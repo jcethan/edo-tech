@@ -28,4 +28,4 @@ CrossChatCut 已完成原位只读接入。查看[项目索引](projects/PROJECT
 
 [环境盘点](reports/phase-a/01-environment-audit.md) · [Codex 能力](reports/phase-a/02-codex-capabilities.md) · [开源生态](reports/phase-a/03-opensource-ecosystem.md) · [产品比较](reports/phase-a/04-ai-products-comparison.md) · [模型规划](reports/phase-a/05-model-registry-design.md) · [组织与目录](reports/phase-a/06-edo-architecture.md) · [实施路线](reports/phase-a/07-implementation-roadmap.md) · [风险与决策](reports/phase-a/08-risks-and-decisions.md)
 
-报告保留调研时的环境和建议。阶段 B 复核时，本地仓库已跟踪私有仓库 [jc-hubs/edo-opc](https://github.com/jc-hubs/edo-opc) 的 main。未来目录按实际资产逐步建立。
+报告保留调研时的环境和建议。当前公司工作区为 `E:\edo-tech`，用户指定的仓库为 [jcethan/edo-tech](https://github.com/jcethan/edo-tech.git)。可选协作产品的采用决定见[阶段 G 验收记录](reports/phase-g/acceptance.md)。

@@ -8,7 +8,8 @@
 | D 原位只读试点 | 用户明确回复“批准阶段D”，GitHub 仓库事务暂缓；本次授权对象为 CrossChatCut | [项目接入与验收记录](../reports/phase-d/acceptance.md) |
 | E 实际研发协作 | 用户明确回复“批准阶段E”。以合成时间码样例验证同一修订上的开发、测试和评审交接 | [任务单](../reports/phase-e/task.md) · [阶段 E 验收](../reports/phase-e/acceptance.md) |
 | F 治理回归 | 用户明确回复“批准阶段F”。复现交接偏差、修正规则表述并验证整改前后判定 | [阶段 F 验收](../reports/phase-f/acceptance.md) |
-| G 至 H | 待对应阶段批准 | 产品选型及跨项目复用 |
+| G 产品选型 | 用户批准阶段 G，并确认 Orca 指 stablyai 产品。完成本地与文档评估，两个候选均暂缓接入 | [阶段 G 验收记录](../reports/phase-g/acceptance.md) |
+| H 验收与复用 | 待用户批准 | 跨项目复用与持续运营 |
 
 本地 Git 与既有私有仓库关联。B 阶段实施前，本地与远端 main 指向 34ef94e（Initial commit）。项目经理以文件清单、Git 修订、验收结果向用户汇报。用户决定进入下一阶段时记录决定、范围和日期。
 
