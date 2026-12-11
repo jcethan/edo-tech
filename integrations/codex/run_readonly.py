@@ -49,7 +49,9 @@ def main():
     parser.add_argument("--codex", help="Native Codex CLI executable (0.174.0 verified)")
     parser.add_argument("--list", action="store_true", help="Inspect role files offline")
     parser.add_argument("--json", action="store_true", help="Emit Codex JSONL events")
-    parser.add_argument("--project", choices=["crosschatcut"],
+    registrations = (ROOT / "projects").glob("*.toml")
+    project_ids = sorted(path.stem for path in registrations if path.is_file())
+    parser.add_argument("--project", choices=project_ids,
                         help="Start the registered project's read-only manager session")
     args = parser.parse_args()
     cwd = ROOT

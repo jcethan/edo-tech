@@ -9,7 +9,7 @@
 | E 实际研发协作 | 用户明确回复“批准阶段E”。以合成时间码样例验证同一修订上的开发、测试和评审交接 | [任务单](../reports/phase-e/task.md) · [阶段 E 验收](../reports/phase-e/acceptance.md) |
 | F 治理回归 | 用户明确回复“批准阶段F”。复现交接偏差、修正规则表述并验证整改前后判定 | [阶段 F 验收](../reports/phase-f/acceptance.md) |
 | G 产品选型 | 用户批准阶段 G，并确认 Orca 指 stablyai 产品。完成本地与文档评估，两个候选均暂缓接入 | [阶段 G 验收记录](../reports/phase-g/acceptance.md) |
-| H 验收与复用 | 待用户批准 | 跨项目复用与持续运营 |
+| H 验收与复用 | 用户批准阶段 H。第二项目采用独立合成 Git 仓库；技术证据提交用户最终验收 | [阶段 H 验收](../reports/phase-h/acceptance.md) · [运营手册](operations/README.md) |
 
 本地 Git 与既有私有仓库关联。B 阶段实施前，本地与远端 main 指向 34ef94e（Initial commit）。项目经理以文件清单、Git 修订、验收结果向用户汇报。用户决定进入下一阶段时记录决定、范围和日期。
 

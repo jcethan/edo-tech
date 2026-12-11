@@ -6,6 +6,7 @@ Edo 用这个仓库维护公司的组织制度、研发模板和跨项目可复�
 
 | 要做的事 | 工作入口 |
 |---|---|
+| 接入第二个项目、运行岗位和组织日常交付 | [日常运营](management/operations/README.md) · [建设总验收](reports/phase-h/acceptance.md) |
 | 了解公司定位与资产边界 | [公司章程](COMPANY.md) |
 | 确认当前阶段与批准记录 | [建设进度](management/README.md) |
 | 确认负责人、权限和升级条件 | [组织职责](organization/README.md) · [审批矩阵](policies/approvals/APPROVAL-MATRIX.md) |

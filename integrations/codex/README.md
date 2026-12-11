@@ -32,3 +32,9 @@ $OutputEncoding = [Text.UTF8Encoding]::new($false)
 ```
 
 该入口将公司 AGENTS.md、章程、审批矩阵、数据隔离与质量门槛，以及项目经理岗位指令、交接 Skill 和试点范围送入当次会话的开发者指令。业务仓库位于公司目录树之外，直接在业务目录启动普通 Codex 不会沿父目录发现 Edo 的 AGENTS.md。其他五个岗位仍可显式映射；此次原位验证覆盖项目经理。切换阶段时先按用户批准范围更新项目登记，再启动相应会话。
+
+## 接入另一项目
+
+在公司仓库的 projects 目录按现有登记创建一个独立 TOML，以文件名作为项目 ID。使用项目自己的 display_name、repository（绝对 Git 根）、manager、phase、task、authorization 和 baseline，并同步项目索引。权限与基线由项目经理根据用户授权核对。启动器会校验实际 Git 根；baseline 字段供交接核对，启动器不会锁定 HEAD。
+
+把上例的 crosschatcut 换成已登记的 ID。先运行 `--project <ID> --list` 离线解析，再用同一 ID 启动订阅会话。[第二项目演练](../../reports/phase-h/acceptance.md)提供可重复的完整例子。
