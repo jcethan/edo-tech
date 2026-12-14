@@ -45,10 +45,13 @@ class GateTest(unittest.TestCase):
         self.register()
         self.common = dict(project="inventory", task="I-001", revision=self.revision)
         self.delivery = dict(self.common, actor="dev", summary="Synthetic arithmetic")
-        result = subprocess.run([sys.executable, "-c", "print(12-9)"], capture_output=True, check=True)
+        calculate = ("from pathlib import Path; "
+                     "a, b = Path('sample.txt').read_text().split(' - '); print(int(a) - int(b))")
+        command = [sys.executable, "-c", calculate]
+        result = subprocess.run(command, cwd=self.repo, capture_output=True, check=True)
         self.assertEqual(result.stdout.strip(), b"3")
         (self.bundle / "arithmetic.txt").write_bytes(result.stdout)
-        self.check = dict(command="python -c 'print(12-9)'", exit_code=result.returncode,
+        self.check = dict(command=subprocess.list2cmdline(command), exit_code=result.returncode,
                           status="PASS", sha256=hashlib.sha256(result.stdout).hexdigest())
         self.test_record = dict(self.common, actor="qa", checks={"arithmetic": self.check})
         self.review = dict(self.common, actor="review", decision="PASS", blockers=[], summary="Checked 3")
@@ -107,7 +110,7 @@ class GateTest(unittest.TestCase):
         self.register()
         self.expect("REWORK")
 
-    def test_session_boundaries(self):
+    def simulate_session(self, change):
         original_run = subprocess.run
 
         def fake_session(command, **kwargs):
@@ -118,16 +121,30 @@ class GateTest(unittest.TestCase):
             self.assertIn('approval_policy="never"', command)
             self.assertEqual(kwargs["cwd"], self.repo)
             self.assertIn(self.revision, " ".join(command))
-            self.project["authorization"] = "Scope changed"
-            self.register()
+            change()
             return subprocess.CompletedProcess(command, 0)
 
         args = ["launcher", "--project", "inventory", "--codex", "fixture-codex"]
         errors = StringIO()
         with patch.object(run_readonly, "ROOT", self.company), patch.object(sys, "argv", args), \
                 patch.object(subprocess, "run", fake_session), redirect_stderr(errors):
-            self.assertEqual(run_readonly.main(), 1)
-        self.assertEqual(json.loads(errors.getvalue())["status"], "BLOCKED")
+            result = run_readonly.main()
+        if result:
+            self.assertEqual(json.loads(errors.getvalue())["status"], "BLOCKED")
+        return result
+
+    def test_session_boundaries(self):
+        def change_scope():
+            self.project["authorization"] = "Scope changed"
+            self.register()
+
+        self.assertEqual(self.simulate_session(lambda: None), 0)
+        self.assertEqual(self.simulate_session(change_scope), 1)
+
+    def test_session_checkout_changes(self):
+        self.assertEqual(self.simulate_session(lambda: (self.repo / "new.txt").touch()), 1)
+        (self.repo / "new.txt").unlink()
+        self.assertEqual(self.simulate_session(lambda: self.git("commit", "--allow-empty", "-qm", "new")), 1)
 
     def test_untracked(self):
         (self.repo / "new.txt").touch()
@@ -163,6 +180,24 @@ class GateTest(unittest.TestCase):
         del self.test_record["actor"]
         self.seal()
         self.expect("REVIEWING")
+
+    def test_invisible_or_equivalent_actor(self):
+        for developer, tester in (("dev", "\u200b"), ("dev", "dev\u200b"),
+                                  ("D\u00e9v", "De\u0301v"), ("dev", "\uff44ev")):
+            with self.subTest(tester=tester):
+                self.delivery["actor"] = developer
+                self.test_record["actor"] = tester
+                self.seal()
+                self.expect("REVIEWING")
+
+    def test_invisible_output(self):
+        for output in ("\ufeff", "\ufeff\r\n", "\u3000", "\u200b"):
+            with self.subTest(output=output):
+                data = output.encode()
+                (self.bundle / "arithmetic.txt").write_bytes(data)
+                self.check["sha256"] = hashlib.sha256(data).hexdigest()
+                self.seal()
+                self.expect("REWORK")
 
     def test_required_checks(self):
         self.project["required_checks"].append("missing")
@@ -211,6 +246,7 @@ class GateTest(unittest.TestCase):
     def test_unreadable_record(self):
         (self.bundle / "test.json").write_text("invalid", encoding="utf8")
         self.expect("BLOCKED")
+        self.seal()
         (self.bundle / "review.json").unlink()
         self.expect("BLOCKED")
 

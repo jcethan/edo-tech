@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import tomllib
+import unicodedata
 
 
 class GateError(Exception):
@@ -14,7 +15,8 @@ class GateError(Exception):
 
 
 def present(value):
-    return isinstance(value, str) and bool(value.strip())
+    # Ignore whitespace, formatting controls and isolated combining marks.
+    return isinstance(value, str) and any(unicodedata.category(c)[0] in "LNPS" for c in value)
 
 
 def registration(root, project_id):
@@ -58,7 +60,7 @@ def evidence(directory, filename):
     if path.resolve(strict=True).parent != directory or not path.is_file() or path.is_symlink():
         raise GateError("BLOCKED", "Expected a regular evidence file in the handoff directory")
     data = path.read_bytes()
-    if not data.strip():
+    if not present(data.decode("utf-8-sig")):
         raise GateError("REWORK", f"Empty evidence: {filename}")
     return data, hashlib.sha256(data).hexdigest()
 
@@ -92,9 +94,12 @@ def verify_handoff(project, directory):
         if not isinstance(record, dict) or any(record.get(k) != v for k, v in binding.items()):
             raise GateError("REWORK", f"Project, task or revision mismatch: {name}")
         actor = record.get("actor")
-        if not present(actor) or actor.strip().casefold() in actors:
+        if not isinstance(actor, str) or not re.fullmatch(r"[A-Za-z0-9_/@.:-]+", actor.strip()):
+            raise GateError("REVIEWING", f"Expected a stable account or session ID: {name}")
+        identity = actor.strip().casefold()
+        if identity in actors or not any(c.isalnum() for c in identity):
             raise GateError("REVIEWING", f"Missing or reused identity: {name}")
-        actors.add(actor.strip().casefold())
+        actors.add(identity)
         return record, digest
 
     delivery, delivery_hash = report("delivery")
