@@ -1,0 +1,15 @@
+# Opt-in parent session routing. Existing role TOMLs still apply to delegated tasks.
+[routine]
+model = "gpt-6.2-sol"
+effort = "medium"
+delegate = false
+
+[complex]
+model = "gpt-6.2-sol"
+effort = "high"
+delegate = true
+
+[critical]
+model = "gpt-6.2-astra"
+effort = "high"
+delegate = true

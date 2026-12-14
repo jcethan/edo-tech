@@ -1,0 +1,174 @@
+{
+  "prompt_sha256": "d2b33bdb295d394a127a8f5dc14053027b2613e4bb34c4169a6da40bd180f6ef",
+  "runs": [
+    {
+      "run": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "seconds": 13.81,
+      "status": "PASS",
+      "usage": {
+        "input_tokens": 23889,
+        "cached_input_tokens": 0,
+        "output_tokens": 77
+      },
+      "correct": [
+        "price",
+        "pct",
+        "ready",
+        "defects",
+        "example",
+        "actions",
+        "admit"
+      ]
+    },
+    {
+      "run": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "seconds": 8.19,
+      "status": "PASS",
+      "usage": {
+        "input_tokens": 23889,
+        "cached_input_tokens": 0,
+        "output_tokens": 72
+      },
+      "correct": [
+        "price",
+        "pct",
+        "ready",
+        "defects",
+        "example",
+        "actions",
+        "admit"
+      ]
+    },
+    {
+      "run": 3,
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "seconds": 8.05,
+      "status": "REWORK",
+      "usage": {
+        "input_tokens": 18143,
+        "cached_input_tokens": 0,
+        "output_tokens": 44
+      },
+      "correct": []
+    },
+    {
+      "run": 4,
+      "model": "gpt-6.2-astra",
+      "effort": "high",
+      "seconds": 8.19,
+      "status": "PASS",
+      "usage": {
+        "input_tokens": 20263,
+        "cached_input_tokens": 0,
+        "output_tokens": 45
+      },
+      "correct": [
+        "price",
+        "pct",
+        "ready",
+        "defects",
+        "example",
+        "actions",
+        "admit"
+      ]
+    },
+    {
+      "run": 5,
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "seconds": 7.41,
+      "status": "BLOCKED",
+      "error": "incomplete_turn"
+    },
+    {
+      "run": 6,
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "seconds": 7.34,
+      "status": "BLOCKED",
+      "error": "model_unavailable"
+    },
+    {
+      "run": 7,
+      "model": "gpt-6.2-astra",
+      "effort": "high",
+      "seconds": 10.06,
+      "status": "PASS",
+      "usage": {
+        "input_tokens": 20261,
+        "cached_input_tokens": 0,
+        "output_tokens": 72
+      },
+      "correct": [
+        "price",
+        "pct",
+        "ready",
+        "defects",
+        "example",
+        "actions",
+        "admit"
+      ]
+    },
+    {
+      "run": 8,
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "seconds": 9.12,
+      "status": "REWORK",
+      "error": "schema",
+      "usage": {
+        "input_tokens": 18141,
+        "cached_input_tokens": 0,
+        "output_tokens": 48
+      },
+      "correct": []
+    },
+    {
+      "run": 9,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "seconds": 11.7,
+      "status": "PASS",
+      "usage": {
+        "input_tokens": 16514,
+        "cached_input_tokens": 7296,
+        "output_tokens": 72
+      },
+      "correct": [
+        "price",
+        "pct",
+        "ready",
+        "defects",
+        "example",
+        "actions",
+        "admit"
+      ]
+    },
+    {
+      "run": 10,
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "seconds": 8.42,
+      "status": "PASS",
+      "usage": {
+        "input_tokens": 23887,
+        "cached_input_tokens": 12672,
+        "output_tokens": 77
+      },
+      "correct": [
+        "price",
+        "pct",
+        "ready",
+        "defects",
+        "example",
+        "actions",
+        "admit"
+      ]
+    }
+  ]
+}

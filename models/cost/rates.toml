@@ -1,0 +1,20 @@
+# 2026-12-14. Per million text tokens. See reports/phase-j/pricing.md.
+# Codex Standard credits: uncached input, cached input, output.
+[credits]
+"gpt-6-luna" = ["2.5", "0.25", "12.5"]
+"gpt-6.2-sol" = ["50", "2.5", "250"]
+"gpt-6.2-astra" = ["200", "10", "1000"]
+"gpt-6.3-astra" = ["200", "10", "1000"]
+
+# USD, short-context standard: base input, read, output, planning input.
+# Planning assumes 30m OpenAI writes, 5m Claude writes, no Gemini cache and DeepSeek peak.
+[usd]
+"gpt-6-luna" = ["0.10", "0.01", "0.50", "0.125"]
+"gpt-6.2-sol" = ["2", "0.10", "10", "2.50"]
+"gpt-6.2-astra" = ["8", "0.40", "40", "10"]
+"gpt-6.3-astra" = ["8", "0.40", "40", "10"]
+"claude-sonnet-5-5" = ["2", "0.10", "10", "2.50"]
+"claude-opus-5-5" = ["4", "0.20", "20", "5"]
+"gemini-4-carbon" = ["4", "0.20", "20", "4"]
+"deepseek-flash" = ["0.30", "0.006", "1.20", "0.30"]
+"deepseek-v4-pro" = ["1.32", "0.044", "3.96", "1.32"]

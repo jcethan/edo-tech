@@ -55,7 +55,11 @@ def main():
                         help="Start the registered project's read-only manager session")
     parser.add_argument("--handoff", type=Path, metavar="DIRECTORY",
                         help="Check local delivery evidence and exit without starting Codex")
+    parser.add_argument("--tier", choices=("routine", "complex", "critical"),
+                        help="Select the parent session's subscription model and effort")
     args = parser.parse_args()
+    if args.tier and (args.handoff or args.list):
+        parser.error("--tier is for model sessions only")
     if args.handoff and (not args.project or args.list or args.codex):
         parser.error("--handoff requires --project and cannot launch Codex or list roles")
     try:
@@ -82,17 +86,24 @@ def execute(args, parser):
             return 0
         manager, instructions = project_guidance(project)
         model, effort = manager["model"], manager["model_reasoning_effort"]
+    delegate = True
+    if args.tier:
+        with (ROOT / "models/routing/tiers.toml").open("rb") as stream:
+            tier = tomllib.load(stream)[args.tier]
+        model, effort, delegate = tier["model"], tier["effort"], tier["delegate"]
+        if type(delegate) is not bool:
+            raise GateError("BLOCKED", "Invalid delegation policy")
     options = ["exec", "--ignore-user-config", "-C", str(cwd), "-s", "read-only",
                "-m", model, "-c", 'model_provider="openai"',
                "-c", 'forced_login_method="chatgpt"', "-c", 'approval_policy="never"',
-               "-c", "model_reasoning_effort=" + json.dumps(effort), "-c", "agents.enabled=true"]
+               "-c", "model_reasoning_effort=" + json.dumps(effort), "-c", f"agents.enabled={json.dumps(delegate)}"]
     if instructions is not None:
         options.extend(["-c", "developer_instructions=" + json.dumps(instructions, ensure_ascii=False)])
     with (ROOT / ".codex/config.toml").open("rb") as stream:
         limits = tomllib.load(stream)["agents"]
     for key in ("max_depth", "max_concurrent_threads_per_session"):
         options.extend(["-c", f"agents.{key}={int(limits[key])}"])
-    for role_id in ROLE_IDS:
+    for role_id in ROLE_IDS if delegate else ():
         name = f"edo-{role_id}"
         path = ROOT / ".codex/agents" / f"{name}.toml"
         with path.open("rb") as stream:

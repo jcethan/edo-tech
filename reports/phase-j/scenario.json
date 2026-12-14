@@ -1,0 +1,10 @@
+{
+  "currency": "USD",
+  "limit_usd": 25,
+  "spent_usd": 0,
+  "reserved_usd": 0,
+  "requests": [
+    {"model": "gpt-6.2-sol", "input_tokens": 24000, "output_tokens": 2000, "attempts": 120},
+    {"model": "gpt-6.2-astra", "input_tokens": 24000, "output_tokens": 2000, "attempts": 24}
+  ]
+}
