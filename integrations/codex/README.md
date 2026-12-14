@@ -35,6 +35,6 @@ $OutputEncoding = [Text.UTF8Encoding]::new($false)
 
 ## 接入另一项目
 
-在公司仓库的 projects 目录按现有登记创建一个独立 TOML，以文件名作为项目 ID。使用项目自己的 display_name、repository（绝对 Git 根）、manager、phase、task、authorization 和 baseline，并同步项目索引。权限与基线由项目经理根据用户授权核对。启动器会校验实际 Git 根；baseline 字段供交接核对，启动器不会锁定 HEAD。
+在公司仓库的 projects 目录按现有登记创建一个独立 TOML，以文件名作为项目 ID。使用与文件名一致的 id、项目自己的 display_name、repository（绝对 Git 根）、manager（edo-project-manager）、phase、task、authorization 和 baseline（完整提交号），并同步项目索引。单独使用 `--list` 只检查岗位。指定 `--project` 后会核对登记、Git 根、HEAD 和工作区；会话退出时还会复核。遇到差异先保留现有成果，再由项目经理核实修订。正式交接使用 [I-1.0 证据检查](../../governance/rule-changes/I-1.0.md)中的 `required_checks` 和 `--handoff`。
 
 把上例的 crosschatcut 换成已登记的 ID。先运行 `--project <ID> --list` 离线解析，再用同一 ID 启动订阅会话。[第二项目演练](../../reports/phase-h/acceptance.md)提供可重复的完整例子。
