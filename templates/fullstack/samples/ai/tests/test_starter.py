@@ -8,6 +8,13 @@ class ClassifierTest(unittest.TestCase):
         for raw in ("", "[]", '{"label":"bug","action":"send"}', '{"label":"bug","label":"feature"}'):
             self.assertEqual(classify("sample", lambda _: raw), "review")
 
+    def test_transport_and_invalid_depth(self):
+        def disconnected(_):
+            raise ConnectionError
+
+        self.assertEqual(classify("sample", disconnected), "review")
+        self.assertEqual(classify("sample", lambda _: "[" * 5000 + "]" * 5000), "review")
+
     def test_timeout_or_empty_needs_review(self):
         def unavailable(_):
             raise TimeoutError

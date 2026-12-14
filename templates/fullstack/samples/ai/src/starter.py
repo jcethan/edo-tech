@@ -14,7 +14,7 @@ def classify(text, generate):
         return "review"
     try:
         result = json.loads(generate(text), object_pairs_hook=unique_keys)
-    except (ValueError, TypeError, TimeoutError):
+    except (ValueError, TypeError, TimeoutError, ConnectionError, RecursionError):
         return "review"
     if isinstance(result, dict) and set(result) == {"label"} and result["label"] in ("bug", "feature"):
         return result["label"]

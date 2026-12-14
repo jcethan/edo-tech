@@ -1,6 +1,7 @@
 """Offline end-to-end rehearsal. All generated Git projects are disposable."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -16,8 +17,8 @@ import init_project
 import project_gate
 
 
-def run(*args, cwd=ROOT, success=True):
-    result = subprocess.run(args, cwd=cwd, encoding="utf-8", errors="replace",
+def run(*args, cwd=ROOT, success=True, env=None):
+    result = subprocess.run(args, cwd=cwd, env=env, encoding="utf-8", errors="replace",
                             capture_output=True, timeout=40)
     if (result.returncode == 0) != success:
         raise AssertionError(result.stdout + result.stderr)
@@ -30,12 +31,12 @@ class StarterTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.base = Path(folder.name).resolve()
 
-    def generate(self, name, profile, create=True, success=True):
+    def generate(self, name, profile, create=True, success=True, env=None):
         args = [sys.executable, "-B", str(SOURCE / "init_project.py"), "--parent", str(self.base),
                 "--profile", profile, "--id", name]
         if create:
             args.append("--create")
-        output = run(*args, success=success)
+        output = run(*args, success=success, env=env)
         if success:
             return json.loads(output)
 
@@ -66,6 +67,18 @@ class StarterTests(unittest.TestCase):
     def test_interrupted_creation(self):
         with patch.object(subprocess, "run", side_effect=OSError("git unavailable")):
             with self.assertRaises(OSError):
+                init_project.create(self.base / "demo", {"src/example.py": "sample"})
+        self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_inherited_git_directory(self):
+        redirected = self.base / "unrelated.git"
+        self.generate("isolated", "web", env=dict(os.environ, GIT_DIR=str(redirected)))
+        self.assertFalse(redirected.exists())
+        self.assertTrue((self.base / "isolated/.git").is_dir())
+
+    def test_missing_git_root(self):
+        with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
+            with self.assertRaises(ValueError):
                 init_project.create(self.base / "demo", {"src/example.py": "sample"})
         self.assertEqual(list(self.base.iterdir()), [])
 
@@ -130,13 +143,13 @@ class StarterTests(unittest.TestCase):
         self.check_profile("desktop", 2)
 
     def test_mobile(self):
-        self.check_profile("mobile", 2)
+        self.check_profile("mobile", 3)
 
     def test_ai(self):
-        self.check_profile("ai", 2)
+        self.check_profile("ai", 3)
 
     def test_automation(self):
-        self.check_profile("automation", 2)
+        self.check_profile("automation", 3)
 
 
 if __name__ == "__main__":

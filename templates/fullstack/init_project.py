@@ -69,7 +69,19 @@ def create(target, files):
             path = staging / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf8", newline="\n")
-        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=staging, check=True)
+        # Keep machine policy, but never inherit another worktree's storage paths.
+        redirects = {"GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE",
+                     "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE"}
+        env = {k: v for k, v in os.environ.items() if k.upper() not in redirects}
+        subprocess.run(["git", "init", "--template=", "-q", "-b", "main"],
+                       cwd=staging, env=env, check=True)
+        metadata = staging / ".git"
+        if not metadata.is_dir() or metadata.is_symlink():
+            raise ValueError("Local Git metadata missing")
+        actual = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=staging,
+                                         env=env, encoding="utf8").rstrip("\r\n")
+        if Path(actual).resolve() != staging.resolve():
+            raise ValueError("Unexpected Git root")
         if os.path.lexists(target):
             raise FileExistsError(f"Destination already exists: {target}")
         staging.rename(target)
