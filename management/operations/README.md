@@ -4,6 +4,7 @@
 
 | 触发时机 | 负责人和动作 | 交接证据 |
 |---|---|---|
+| 新建项目 | 项目经理核对产品类型、数据归属和授权父目录，预览后初始化独立 Git 项目 | [六类项目模板](../../templates/fullstack/README.md) · [技术基线](../../workflows/development/fullstack.md) |
 | 首次接入 | 项目经理与用户核对目标、真实 Git 根、可读写范围和验收人。在项目侧填写章程，在公司侧登记最少元数据 | [章程模板](../../templates/project/PROJECT-CHARTER.md)、[项目索引](../../projects/PROJECTS.md) |
 | 开工或恢复会话 | 核对 HEAD、已有改动、任务 ID、授权和依赖；按任务选择岗位及模型。新建项目从公司启动器显式加载岗位 | [只读启动步骤](../../integrations/codex/README.md)、[任务单](../../templates/task/TASK.md)、[模型路由](../../models/routing/README.md) |
 | 每次交付 | 开发给出产物和自测，测试与评审分别核对同一修订。项目经理登记阻塞和接手人，证据齐备后交用户验收 | [交接单](../../templates/task/HANDOFF.md)、[质量门槛](../../policies/quality/QUALITY-GATES.md) |
