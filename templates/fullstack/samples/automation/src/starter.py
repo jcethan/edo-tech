@@ -19,7 +19,8 @@ def record(connection, job_id, payload):
             stored = cursor.execute("SELECT digest FROM receipts WHERE id=?", (job_id,)).fetchone()
             if stored != (digest,):
                 raise ValueError("Different payload for this job")
-    except Exception:
+    except BaseException:
+        # An interrupted job must not release a partial write as a successful commit.
         cursor.execute("ROLLBACK TO edo_receipt")
         raise
     finally:

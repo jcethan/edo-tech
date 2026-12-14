@@ -49,6 +49,19 @@ class StarterTests(unittest.TestCase):
         self.generate("demo", "other", success=False)
         self.assertEqual(list(self.base.iterdir()), [])
 
+    def test_ui_contrast(self):
+        colors = json.loads((SOURCE / "common/tokens.json").read_text(encoding="utf8"))["color"]
+
+        def luminance(color):
+            values = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            linear = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in values]
+            return sum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+        background = luminance(colors["surface"])
+        for role in ("text", "muted", "danger", "accent", "focus"):
+            light, dark = sorted([background, luminance(colors[role])], reverse=True)
+            self.assertGreaterEqual((light + 0.05) / (dark + 0.05), 3 if role == "focus" else 4.5, role)
+
     def test_existing_destination(self):
         target = self.base / "demo"
         target.mkdir()
