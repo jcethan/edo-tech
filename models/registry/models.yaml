@@ -1,4 +1,4 @@
-version: 1
+version: 2
 checked_on: "2026-12-09"
 catalog_source: "Codex 本机 models_cache.json；窗口与推理档位为目录声明"
 provider: openai
@@ -28,9 +28,19 @@ models:
     reasoning_efforts: [low, medium, high, xhigh, max, ultra]
     runtime_evidence: "../../reports/phase-c/acceptance.md"
   - id: gpt-6-luna
-    use: "轻量分类和资料整理"
+    use: "轻量分类候选，阶段 J 严格结构化题未通过"
+    evaluation: "../../reports/phase-j/acceptance.md"
     context_window: 272000
     input: [text, image]
     engineering_tools: [shell, patch]
     reasoning_efforts: [low, medium, high, xhigh, max]
     runtime_evidence: "../../reports/phase-c/acceptance.md"
+
+  - id: gpt-6.3-astra
+    checked_on: "2026-12-14"
+    use: "关键任务候选，本机目录可见，CLI 实测阻塞"
+    context_window: 272000
+    input: [text, image, audio]
+    reasoning_efforts: [low, medium, high, xhigh, max, ultra, persistent]
+    routing_enabled: false
+    runtime_evidence: "../../reports/phase-j/acceptance.md"

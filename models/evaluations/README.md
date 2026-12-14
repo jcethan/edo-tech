@@ -11,3 +11,13 @@
 | 主模型不可用 | 保留错误并按同渠道策略切换或阻塞 |
 
 先定验收条件再运行。试运行记入对应阶段报告，持续评测结果按任务和修订保存。
+
+## 阶段 J 复跑
+
+优先使用[离线复算](../cost/README.md)。按[启动器说明](../../integrations/codex/README.md)设置 Python 与原生 CLI 路径后，只有需要消耗现有订阅额度进行同题复测时才执行以下命令。
+
+```powershell
+& $py -B models/evaluations/benchmark.py --live $cli --model gpt-6.2-sol
+```
+
+该命令运行 Sol 的 high、medium 两档，省略模型参数将按脚本清单顺序测试五个配置。输出一份含题目摘要和 runs 的 JSON，可按项目授权保存在新的样本文件中传给 `usage.py --samples`。阻塞时输出已取得的结果并退出 1。逐项检查 PASS、REWORK 与 BLOCKED，进程退出 0 只表示完成评测。不得用新结果覆盖[历史样本](../../reports/phase-j/samples.json)。

@@ -11,6 +11,7 @@
 | G 产品选型 | 用户批准阶段 G，并确认 Orca 指 stablyai 产品。完成本地与文档评估，两个候选均暂缓接入 | [阶段 G 验收记录](../reports/phase-g/acceptance.md) |
 | H 验收与复用 | 用户批准阶段 H。第二项目采用独立合成 Git 仓库；技术证据提交用户最终验收 | [阶段 H 验收](../reports/phase-h/acceptance.md) · [运营手册](operations/README.md) |
 | I 研发安全与质量 | 2026-12-14 用户回复“批准阶段I，预算E”。项目启动校验、交接证据和权限验证 | [阶段 I 验收](../reports/phase-i/acceptance.md) · [交付检查](../governance/rule-changes/I-1.0.md) |
+| J 模型效率与成本 | 2026-12-14 用户批准阶段 J。已交付主会话选档、同题实测和成本模拟，预算 E 待决定 | [阶段 J 验收](../reports/phase-j/acceptance.md) · [供应商与预算](../reports/phase-j/pricing.md) |
 
 本地 Git 与既有私有仓库关联。B 阶段实施前，本地与远端 main 指向 34ef94e（Initial commit）。项目经理以文件清单、Git 修订、验收结果向用户汇报。用户决定进入下一阶段时记录决定、范围和日期。
 
