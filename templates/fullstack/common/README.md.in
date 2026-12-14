@@ -1,0 +1,19 @@
+# {name}
+
+Edo K-1 · {profile} · 项目状态 PENDING
+
+先填[章程](docs/PROJECT-CHARTER.md)、[需求](docs/PRD.md)与[任务](docs/TASK.md)。[选型记录](docs/architecture.md)列出本项目交付前应核实的条件。
+
+## 离线起点
+
+从 Git 根运行 `{command}`。样例只用标准库和合成输入。它只覆盖 starter 一项。新项目需要补齐实际界面、平台适配、存储和发布验证。提交前用产品用例替换或扩展演示，保留原有边界反例。
+
+## 交接
+
+项目经理核对已批准版本与真实 Git 根，把下列必测项纳入公司侧项目登记。每项均需实际命令或可重复操作及脱敏证据。正式交接前检查 Git 工作区；证据包放在本项目获准的外部目录。
+
+```toml
+required_checks = {checks}
+```
+
+[技术设计](docs/TECHNICAL-DESIGN.md) · [测试报告](docs/TEST-REPORT.md) · [评审报告](docs/REVIEW-REPORT.md) · [交接记录](docs/HANDOFF.md)

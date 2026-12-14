@@ -1,0 +1,41 @@
+[web]
+stack = "Node.js 26 LTS · TypeScript 7 · Next.js 16 Active LTS · React 19.3"
+boundary = "页面 → 服务端用例 → 数据访问。静态网站按需移除会话与后端。"
+checks = ["starter", "web-flow", "accessibility", "release"]
+acceptance = "验证匿名与登录态、键盘操作、失败重试和生产构建。含私有数据的响应禁止进入共享缓存。"
+sample = "http"
+
+[saas]
+stack = "Web 基线 + PostgreSQL 19 · 单一部署单元，按业务模块划分"
+boundary = "服务端会话解析成员资格 → 租户与资源授权 → 带租户条件的事务。异步任务携带来源和租户。"
+checks = ["starter", "tenant-isolation", "migration", "web-flow", "accessibility", "release"]
+acceptance = "用两个租户、相同资源 ID 和不同角色做隔离测试；验证备份恢复、迁移重跑与权限撤销。"
+sample = "http"
+
+[desktop]
+stack = "Electron 45 · React 19.3 · TypeScript 7 · Electron 自带运行时"
+boundary = "渲染层 → 最小化 preload 接口 → 主进程校验调用来源和资源 ID → 文件或数据库适配器。"
+checks = ["starter", "ipc", "offline", "accessibility", "signed-build", "release"]
+acceptance = "在目标 OS 验证授权文件、离线重启、旧数据升级、签名、更新失败和回退。"
+sample = "desktop"
+
+[mobile]
+stack = "Expo SDK 58 · React Native 0.88 · React 与工具链按 SDK 锁定"
+boundary = "页面 → 本地草稿 → 可恢复的同步队列 → 服务端版本检查。私有状态按账号隔离。"
+checks = ["starter", "sync", "accessibility", "device", "signed-build", "release"]
+acceptance = "在目标真机验证前后台切换、断网恢复、过期回执、权限拒绝、退出换号和签名包。"
+sample = "mobile"
+
+[ai]
+stack = "Python 3.15 · 可替换模型适配器 · 离线固定题集"
+boundary = "授权输入 → 预算与数据范围核对 → 模型适配器 → 严格校验 → 人工或确定性裁决。模型建议不授予执行权。"
+checks = ["starter", "eval", "data-scope", "budget", "release"]
+acceptance = "冻结题集、模型和提示版本；核对关键遗漏、结构失败、超时、无额度、成本、人工接管。"
+sample = "ai"
+
+[automation]
+stack = "Python 3.15 · 单次作业入口 · SQLite 本地事务示例"
+boundary = "触发 → 幂等键与输入指纹 → 同一事务登记本地结果 → 可核对回执。远端副作用需额外对账。"
+checks = ["starter", "replay", "recovery", "release"]
+acceptance = "验证重复触发、同键异参、中断重启、补偿、告警和人工暂停。计划任务与外部写操作单独审批。"
+sample = "automation"
