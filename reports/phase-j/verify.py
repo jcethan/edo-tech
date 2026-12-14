@@ -55,19 +55,49 @@ class RoutingTests(unittest.TestCase):
     def test_cost_per_pass(self):
         row = dict(model="gpt-6.2-sol", effort="medium", status="PASS",
                    usage=dict(input_tokens=1000, cached_input_tokens=0, output_tokens=0))
-        report = usage.compare([row, dict(row, status="REWORK")])["estimates"][0]
+        row.update(run=1, correct=list(benchmark.EXPECTED))
+        report = usage.compare([row, dict(row, run=2, status="REWORK", correct=[])])["estimates"][0]
         self.assertEqual(Decimal(report["credits_per_pass"]), Decimal("0.1"))
-        blocked = dict(row, status="BLOCKED", usage=None)
+        blocked = dict(row, run=2, status="BLOCKED", usage=None, correct=[], error="quota")
         self.assertIsNone(usage.compare([row, blocked])["estimates"][0]["credits_per_pass"])
         with self.assertRaises(ValueError):
             usage.unique_keys([("spent_usd", 100), ("spent_usd", 0)])
+
+    def test_failed_stream(self):
+        tokens = dict(input_tokens=1000, cached_input_tokens=0, output_tokens=100)
+        answer = dict(type="item.completed", item=dict(type="agent_message", text=json.dumps(benchmark.EXPECTED)))
+        done = dict(type="turn.completed", usage=tokens)
+        for code, events in ((0, [answer, done, dict(type="error", message="quota")]),
+                             (0, [dict(type="turn.failed"), answer, done]),
+                             (1, [answer, done]), (0, [done]), (0, [answer, dict(type="turn.completed")])):
+            with self.subTest(events=len(events), code=code):
+                output = "\n".join(map(json.dumps, events))
+                result = subprocess.CompletedProcess([], code, output, "")
+                with patch.object(subprocess, "run", return_value=result):
+                    row = benchmark.measure("fake", ROOT, "gpt-6.2-sol", "high")
+                self.assertEqual(row["status"], "BLOCKED")
+                self.assertEqual(row.get("usage"), tokens if done in events else None)
+
+    def test_invalid_snapshot(self):
+        path = Path(__file__).with_name("samples.json")
+        for field, value in (("status", "PASS"), ("run", 1)):
+            sample = json.loads(path.read_text(encoding="utf8"))
+            sample["runs"][2][field] = value
+            with self.assertRaises(ValueError):
+                usage.compare(sample["runs"])
+
+    def test_stop_on_failed_turn(self):
+        with patch.object(benchmark, "measure", return_value={"status": "BLOCKED", "error": "quota"}) as call:
+            self.assertEqual(len(benchmark.run_profiles("fake", ROOT)["runs"]), 1)
+            call.assert_called_once()
 
     def test_cache(self):
         data = dict(input_tokens=1000, cached_input_tokens=400, output_tokens=100)
         line = json.dumps(dict(type="turn.completed", usage=data))
         report = usage.summarize("gpt-6.2-sol", [line])
         self.assertEqual(report["estimated_credits"], "0.056")
-        for lines in ([], [line, line], [line, '{"type":"turn.failed"}']):
+        for lines in ([], [line, line], [line, '{"type":"turn.failed"}'],
+                      ['{"type":"turn.completed","usage":null}', line]):
             with self.assertRaises(ValueError):
                 usage.summarize("gpt-6.2-sol", lines)
         with self.assertRaises(ValueError):

@@ -1,10 +1,14 @@
 """Offline cost analysis. No network, credentials or paid execution path."""
 import argparse
+import hashlib
 from decimal import Decimal
 import json
 from pathlib import Path
 import sys
 import tomllib
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluations"))
+import benchmark
 
 RATES = tomllib.loads(Path(__file__).with_name("rates.toml").read_text(encoding="utf8"))
 MILLION = Decimal(1_000_000)
@@ -42,6 +46,8 @@ def summarize(model, lines):
             if usage is not None:
                 raise ValueError("multiple runs")
             usage = event["usage"]
+            if not isinstance(usage, dict):
+                raise ValueError("missing usage")
     if not isinstance(usage, dict):
         raise ValueError("missing usage")
     cost = credits(model, usage)
@@ -53,8 +59,21 @@ def summarize(model, lines):
 def compare(rows):
     """Count all attempts with known usage, including answers requiring rework."""
     totals = {}
-    for row in rows:
+    for number, row in enumerate(rows, 1):
+        if type(row["run"]) is not int or row["run"] != number:
+            raise ValueError("invalid run number")
+        fields = row.get("correct", [])
+        if not isinstance(fields, list) or len(fields) != len(set(fields)) or not set(fields) <= benchmark.EXPECTED.keys():
+            raise ValueError("invalid scoring fields")
+        expected = "PASS" if len(fields) == len(benchmark.EXPECTED) else "REWORK"
+        if row["status"] == "BLOCKED":
+            if fields or not row.get("error"):
+                raise ValueError("inconsistent blocked record")
+        elif row["status"] != expected or (expected == "PASS" and row.get("error")):
+            raise ValueError("inconsistent score")
         model = row["model"]
+        if (model, row["effort"]) not in benchmark.PROFILES:
+            raise ValueError("unknown profile")
         key = (model, row["effort"])
         stats = totals.setdefault(key, dict(attempts=0, passed=0, unknown=0, cost=Decimal(0)))
         stats["attempts"] += 1
@@ -123,6 +142,8 @@ def main():
         if args.plan or args.samples:
             data = (args.plan or args.samples).read_text(encoding="utf-8-sig")
             document = json.loads(data, parse_float=Decimal, object_pairs_hook=unique_keys)
+            if args.samples and document["prompt_sha256"] != hashlib.sha256(benchmark.PROMPT.encode()).hexdigest():
+                raise ValueError("benchmark changed")
             result = forecast(document) if args.plan else compare(document["runs"])
         else:
             result = summarize(args.codex, sys.stdin)

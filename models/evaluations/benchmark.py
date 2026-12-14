@@ -83,7 +83,7 @@ def measure(cli, cwd, model, effort):
     try:
         result = subprocess.run(command, cwd=cwd, input=PROMPT, capture_output=True,
                                 encoding="utf8", timeout=100)
-        events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+        events = [json.loads(line, object_pairs_hook=distinct_fields) for line in result.stdout.splitlines() if line.strip()]
     except (subprocess.TimeoutExpired, ValueError, OSError) as error:
         row["error"] = type(error).__name__
         return row
@@ -91,11 +91,15 @@ def measure(cli, cwd, model, effort):
     items = [e["item"] for e in events if e["type"] == "item.completed"]
     answers = [item["text"] for item in items if item["type"] == "agent_message"]
     turns = [e for e in events if e["type"] == "turn.completed"]
-    if result.returncode or not answers or len(turns) != 1:
+    usage = turns[0].get("usage") if len(turns) == 1 else None
+    keys = ("input_tokens", "cached_input_tokens", "output_tokens")
+    if (isinstance(usage, dict) and all(type(usage.get(k)) is int and usage[k] >= 0 for k in keys)
+            and usage["cached_input_tokens"] <= usage["input_tokens"]):
+        row["usage"] = {key: usage[key] for key in keys}
+    failed = any(event["type"] in ("error", "turn.failed") for event in events)
+    if result.returncode or failed or not answers or "usage" not in row:
         row["error"] = failure_type(events, result.stderr)
         return row
-    usage = turns[0].get("usage") or {}
-    row["usage"] = {k: usage.get(k) for k in ("input_tokens", "cached_input_tokens", "output_tokens")}
     if any(item["type"] not in ("agent_message", "reasoning") for item in items):
         row["error"] = "unexpected_tool"
         return row
@@ -111,19 +115,27 @@ def measure(cli, cwd, model, effort):
     return row
 
 
+def run_profiles(cli, cwd, selected=None):
+    rows = []
+    for model, effort in PROFILES:
+        if selected and model != selected:
+            continue
+        record = measure(cli, cwd, model, effort)
+        rows.append(dict(record, run=len(rows) + 1))
+        if record["status"] == "BLOCKED":
+            break
+    return dict(prompt_sha256=hashlib.sha256(PROMPT.encode()).hexdigest(), runs=rows)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", type=Path, required=True, help="Absolute native Codex path; consumes subscription quota")
     parser.add_argument("--model", choices=sorted({m for m, _ in PROFILES}))
     args = parser.parse_args()
     cli = args.live.resolve(strict=True)
-    print(json.dumps(dict(prompt_sha256=hashlib.sha256(PROMPT.encode()).hexdigest())), flush=True)
     with tempfile.TemporaryDirectory(prefix="edo-j-") as temp:
         subprocess.run(["git", "init", "-q"], cwd=temp, check=True)
-        for model, effort in PROFILES:
-            if args.model and model != args.model:
-                continue
-            record = measure(cli, temp, model, effort)
-            print(json.dumps(record), flush=True)
-            if record["status"] == "BLOCKED":
-                break
+        snapshot = run_profiles(cli, temp, args.model)
+    print(json.dumps(snapshot))
+    if any(row["status"] == "BLOCKED" for row in snapshot["runs"]):
+        raise SystemExit(1)
