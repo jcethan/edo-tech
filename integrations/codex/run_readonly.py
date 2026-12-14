@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tomllib
 
+from project_gate import GateError, registration, verify_checkout, verify_handoff
+
 
 ROOT = Path(__file__).resolve().parents[2]
 ROLE_IDS = ("project-manager", "product-researcher", "product-designer",
@@ -22,17 +24,8 @@ PROJECT_GUIDANCE = (
 )
 
 
-def project_session(project_id):
-    """Resolve the registered checkout and assemble its manager's company guidance."""
-    with (ROOT / "projects" / f"{project_id}.toml").open("rb") as stream:
-        project = tomllib.load(stream)
-    checkout = Path(project["repository"]).resolve(strict=True)
-    actual = subprocess.check_output(
-        ["git", "--no-optional-locks", "-C", str(checkout), "rev-parse", "--show-toplevel"],
-        text=True,
-    ).strip()
-    if Path(actual).resolve() != checkout:
-        raise ValueError(f"Registered path must be the Git root: {checkout}")
+def project_guidance(project):
+    """Assemble guidance for a verified checkout."""
     with (ROOT / ".codex/agents" / (project["manager"] + ".toml")).open("rb") as stream:
         manager = tomllib.load(stream)
     sections = [f"Edo 公司规范来源根目录为 {ROOT}。规范内的相对路径均以公司仓库为参照。"]
@@ -40,8 +33,15 @@ def project_session(project_id):
         sections.append(f"[Edo/{name}]\n" + (ROOT / name).read_text(encoding="utf-8"))
     sections.extend([manager["developer_instructions"],
                      f"项目 {project['display_name']}，阶段 {project['phase']}，任务 {project['task']}。"
+                     f"已核对登记基线与实际 HEAD 一致，修订为 {project['baseline']}。"
                      f"本次范围：{project['authorization']} 本会话只读，交接结果通过会话返回。"])
-    return checkout, manager, "\n\n".join(sections)
+    return manager, "\n\n".join(sections)
+
+
+def recheck(project, checkout):
+    current = registration(ROOT, project["id"])
+    if current != project or verify_checkout(current) != checkout:
+        raise GateError("BLOCKED", "Project registration or checkout changed during verification")
 
 
 def main():
@@ -53,12 +53,34 @@ def main():
     project_ids = sorted(path.stem for path in registrations if path.is_file())
     parser.add_argument("--project", choices=project_ids,
                         help="Start the registered project's read-only manager session")
+    parser.add_argument("--handoff", type=Path, metavar="DIRECTORY",
+                        help="Check local delivery evidence and exit without starting Codex")
     args = parser.parse_args()
+    if args.handoff and (not args.project or args.list or args.codex):
+        parser.error("--handoff requires --project and cannot launch Codex or list roles")
+    try:
+        return execute(args, parser)
+    except GateError as error:
+        status, reason = error.status, str(error)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        status, reason = "BLOCKED", f"Check registration, Git and evidence files ({type(error).__name__})"
+    print(json.dumps(dict(status=status, reason=reason)), file=sys.stdout if args.handoff else sys.stderr)
+    return 1
+
+
+def execute(args, parser):
     cwd = ROOT
     model, effort = "gpt-6.2-sol", "low"
     instructions = None
     if args.project:
-        cwd, manager, instructions = project_session(args.project)
+        project = registration(ROOT, args.project)
+        cwd = verify_checkout(project)
+        if args.handoff:
+            result = verify_handoff(project, args.handoff)
+            recheck(project, cwd)
+            print(json.dumps(result))
+            return 0
+        manager, instructions = project_guidance(project)
         model, effort = manager["model"], manager["model_reasoning_effort"]
     options = ["exec", "--ignore-user-config", "-C", str(cwd), "-s", "read-only",
                "-m", model, "-c", 'model_provider="openai"',
@@ -89,7 +111,10 @@ def main():
     if args.json:
         options.append("--json")
     # Read the task from stdin. Keep it out of the shell and process arguments.
-    return subprocess.run([exe, *options, "-"], cwd=cwd, check=False).returncode
+    result = subprocess.run([exe, *options, "-"], cwd=cwd, check=False)
+    if args.project:
+        recheck(project, cwd)
+    return result.returncode
 
 
 if __name__ == "__main__":
